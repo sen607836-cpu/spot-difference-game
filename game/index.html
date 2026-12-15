@@ -1,31 +1,79 @@
 <!DOCTYPE html>
+<!--
+  Twin Lanterns — a spot-the-difference game built for make.fun.
+
+  Everything on screen is drawn by the ES modules in ./src/ onto the single
+  canvas below; this page is just the frame that holds it. There is no build
+  step and nothing is fetched from the network, so the folder works offline
+  and straight from the file system. Add ?selftest=1 to the URL to run the
+  built-in checks instead of playing.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Twin Lanterns — a spot-the-difference game</title>
+<meta name="description" content="Twin Lanterns: two nearly identical pictures, a handful of hidden differences, and a lantern-lit countdown. Six hand-drawn scenes, 42 differences to ring.">
+<title>Twin Lanterns — spot the difference</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #101830; height: 100%; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
-         font-family: "Trebuchet MS", Verdana, sans-serif; color: #dce6f7; }
-  #wrap { width: 1280px; max-width: 100vw; }
-  canvas { display: block; width: 100%; height: auto; background: #16203c;
-           border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,.55); cursor: crosshair; }
-  #foot { display: flex; justify-content: space-between; padding: 8px 4px 0;
-          font-size: 13px; color: #93a7c4; }
-  #foot b { color: #ffd76a; }
-  #test-output { display: none; white-space: pre-wrap; font-family: monospace; }
+  /* Page frame: a deep-night backdrop so the lantern-lit canvas carries the
+     colour. The canvas keeps its 1280x800 internal resolution and simply
+     scales down on narrower windows. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px;
+    background: radial-gradient(1200px 700px at 50% 30%, #1b2748 0%, #0d1428 70%);
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+    color: #dce6f7;
+  }
+  main { width: 1280px; max-width: 100%; }
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #16203c;
+    border: 1px solid rgba(255, 215, 106, .25);
+    border-radius: 12px;
+    box-shadow: 0 14px 48px rgba(0, 0, 0, .6);
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    justify-content: space-between;
+    padding: 10px 4px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #93a7c4;
+  }
+  footer strong { color: #ffd76a; font-weight: 600; }
+  footer kbd {
+    font-family: inherit;
+    color: #dce6f7;
+    background: rgba(220, 230, 247, .12);
+    border-radius: 4px;
+    padding: 0 5px;
+  }
+  /* ?selftest=1 writes its report here; hidden during normal play. */
+  #test-output { display: none; white-space: pre-wrap; font-family: ui-monospace, monospace; }
+  noscript p { text-align: center; color: #ffd76a; }
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="game" width="1280" height="800"></canvas>
-  <div id="foot">
-    <span><b>Twin Lanterns</b> — an original spot-the-difference game for make.fun</span>
-    <span>Click either picture &middot; H hint &middot; P pause &middot; M mute &middot; R restart</span>
-  </div>
+<main>
+  <canvas id="game" width="1280" height="800" aria-label="Twin Lanterns game board: two side-by-side pictures with hidden differences to click"></canvas>
+  <footer>
+    <span><strong>Twin Lanterns</strong> — ring every difference before the lanterns burn down</span>
+    <span>Click either picture &middot; <kbd>H</kbd> hint &middot; <kbd>P</kbd> pause &middot; <kbd>M</kbd> mute &middot; <kbd>R</kbd> restart</span>
+  </footer>
+  <noscript><p>Twin Lanterns needs JavaScript — the whole game is drawn and played in your browser.</p></noscript>
   <div id="test-output"></div>
-</div>
+</main>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
